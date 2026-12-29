@@ -42,7 +42,7 @@ TARGETS = (
 ARGS_WRITERS = {
     'engine/patches/build/02-gn-args.sh': 'source "$(dirname "$0")/gn_defines.sh"',
     'engine/windows/02-gn-args.sh': 'source "$(dirname "$0")/gn_defines.sh"',
-    'scripts/agent/engine-build': 'source "$repo/engine/patches/build/gn_defines.sh"',
+    'scripts/dev/agent/engine-build': 'source "$repo/engine/patches/build/gn_defines.sh"',
 }
 WRITER_WRITES = {
     'engine/patches/build/02-gn-args.sh': [
@@ -53,7 +53,7 @@ WRITER_WRITES = {
         'printf \'%s\\n\' "${_gn_args[@]}" | sort >"$args_tmp"',
         'mv -f "$args_tmp" "$out_dir/args.gn"',
     ],
-    'scripts/agent/engine-build': [
+    'scripts/dev/agent/engine-build': [
         'mkdir "$target" && : >"$target/$marker" || return 1',
         'printf \'%s\\n\' "$planned_args" >"$tmp" || { rm -f "$tmp"; return 1; }',
         'chmod 644 "$tmp" && mv -f "$tmp" "$target/args.gn" || { rm -f "$tmp"; return 1; }',
@@ -142,7 +142,7 @@ class SpeedCriticalGnArgsTest(unittest.TestCase):
                       if WRITE_LINE.search(line) and (re.search(r'args\.gn|args_tmp|"\$tmp"', line)
                                                       or not re.search(r'>&2|[12]?>\s*/dev/null', line))]
             self.assertEqual(writes, WRITER_WRITES[path], f'{path} writes only the sorted gn_defines.sh list')
-        self.assertEqual(re.findall(r'planned_args=.*', (REPO / 'scripts/agent/engine-build').read_text()),
+        self.assertEqual(re.findall(r'planned_args=.*', (REPO / 'scripts/dev/agent/engine-build').read_text()),
                          ['planned_args=$(gn_args) || fail "the args for out/$name don\'t hold (above)"'])
 
     def test_ardia_patches_leave_compiler_pgo_and_allocator_build_config_alone(self):
